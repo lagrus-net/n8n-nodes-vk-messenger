@@ -1,0 +1,47 @@
+{
+  "name": "n8n-nodes-vk-messenger",
+  "version": "1.0.0",
+  "description": "VK Messenger node for n8n: send and edit messages with inline keyboards, delete messages and answer callback events",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "vk",
+    "vkontakte",
+    "bot"
+  ],
+  "license": "MIT",
+  "author": "lag rus <727@m6x.ru>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/n8n-nodes-vk-messenger.git"
+  },
+  "homepage": "https://github.com/OWNER/n8n-nodes-vk-messenger#readme",
+  "bugs": {
+    "url": "https://github.com/OWNER/n8n-nodes-vk-messenger/issues"
+  },
+  "main": "nodes/VkMessenger/VkMessenger.node.js",
+  "files": [
+    "nodes",
+    "credentials",
+    "README.md",
+    "LICENSE"
+  ],
+  "n8n": {
+    "nodes": [
+      "nodes/VkMessenger/VkMessenger.node.js",
+      "nodes/VkMessenger/VkTrigger.node.js"
+    ],
+    "credentials": [
+      "credentials/VkBotApi.credentials.js"
+    ]
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node --check nodes/VkMessenger/VkMessenger.node.js && node --check nodes/VkMessenger/VkTrigger.node.js && node --check credentials/VkBotApi.credentials.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

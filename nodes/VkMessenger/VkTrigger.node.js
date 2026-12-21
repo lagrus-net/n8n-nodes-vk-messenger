@@ -1,0 +1,81 @@
+'use strict';
+
+/**
+ * VK Callback API trigger.
+ *
+ * VK sends a POST for every event. The community settings require:
+ *  - the confirmation code to be echoed back on the "confirmation" event,
+ *  - a fast "ok" answer for every other event.
+ *
+ * Registration of the webhook URL is done manually in the community settings,
+ * so this trigger has no webhook registration methods.
+ */
+class VkTrigger {
+	constructor() {
+		this.description = {
+			displayName: 'VK Trigger',
+			name: 'vkTrigger',
+			icon: 'file:vk.svg',
+			group: ['trigger'],
+			version: 1,
+			description: 'Starts the workflow on VK Callback API events',
+			defaults: {
+				name: 'VK Trigger',
+			},
+			inputs: [],
+			outputs: ['main'],
+			credentials: [
+				{
+					name: 'vkBotApi',
+					required: true,
+				},
+			],
+			webhooks: [
+				{
+					name: 'default',
+					httpMethod: 'POST',
+					responseMode: 'onReceived',
+					path: 'webhook',
+				},
+			],
+			properties: [
+				{
+					displayName: 'Confirmation Code',
+					name: 'confirmationCode',
+					type: 'string',
+					default: '',
+					required: true,
+					description: 'Code from the Callback API settings of the community',
+				},
+				{
+					displayName: 'Secret',
+					name: 'secret',
+					type: 'string',
+					default: '',
+					description: 'Optional secret key; events with another secret are ignored',
+				},
+			],
+		};
+	}
+
+	async webhook() {
+		const req = this.getRequestObject();
+		const body = req.body || {};
+		const secret = this.getNodeParameter('secret', '');
+		if (secret && body.secret !== secret) {
+			return { webhookResponse: 'ok' };
+		}
+		if (body.type === 'confirmation') {
+			return { webhookResponse: this.getNodeParameter('confirmationCode', '') };
+		}
+		if (body.type === 'message_new' || body.type === 'message_event') {
+			return {
+				workflowData: [[{ json: body }]],
+				webhookResponse: 'ok',
+			};
+		}
+		return { webhookResponse: 'ok' };
+	}
+}
+
+module.exports = { VkTrigger };
