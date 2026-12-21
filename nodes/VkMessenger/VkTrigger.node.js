@@ -54,6 +54,15 @@ class VkTrigger {
 					default: '',
 					description: 'Optional secret key; events with another secret are ignored',
 				},
+				{
+					displayName: 'Allowed User IDs',
+					name: 'allowedUserIds',
+					type: 'string',
+					default: '',
+					placeholder: '804260493, 123456789',
+					description:
+						'Comma-separated VK user IDs the bot answers. The event carries the computed vkAllowed flag. Leave empty to allow everyone.',
+				},
 			],
 		};
 	}
@@ -75,9 +84,18 @@ class VkTrigger {
 		}
 
 		if (body.type === 'message_new' || body.type === 'message_event') {
+			const allowedRaw = String(this.getNodeParameter('allowedUserIds', ''));
+			const allowedIds = allowedRaw
+				.split(',')
+				.map((id) => id.trim())
+				.filter(Boolean);
+			const object = body.object || {};
+			const userId = String(object.user_id || (object.message && object.message.from_id) || '');
+			const vkAllowed = allowedIds.length === 0 || allowedIds.includes(userId);
+
 			res.status(200).send('ok');
 			return {
-				workflowData: [[{ json: body }]],
+				workflowData: [[{ json: { ...body, vkUserId: userId, vkAllowed } }]],
 				noWebhookResponse: true,
 			};
 		}
