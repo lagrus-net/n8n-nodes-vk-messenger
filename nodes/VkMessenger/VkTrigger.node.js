@@ -60,21 +60,30 @@ class VkTrigger {
 
 	async webhook() {
 		const req = this.getRequestObject();
+		const res = this.getResponseObject();
 		const body = req.body || {};
 		const secret = this.getNodeParameter('secret', '');
+
 		if (secret && body.secret !== secret) {
-			return { webhookResponse: 'ok' };
+			res.status(200).send('ok');
+			return { noWebhookResponse: true };
 		}
+
 		if (body.type === 'confirmation') {
-			return { webhookResponse: this.getNodeParameter('confirmationCode', '') };
+			res.status(200).send(String(this.getNodeParameter('confirmationCode', '')));
+			return { noWebhookResponse: true };
 		}
+
 		if (body.type === 'message_new' || body.type === 'message_event') {
+			res.status(200).send('ok');
 			return {
 				workflowData: [[{ json: body }]],
-				webhookResponse: 'ok',
+				noWebhookResponse: true,
 			};
 		}
-		return { webhookResponse: 'ok' };
+
+		res.status(200).send('ok');
+		return { noWebhookResponse: true };
 	}
 }
 
