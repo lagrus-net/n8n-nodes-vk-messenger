@@ -64,6 +64,15 @@ class VkMessenger {
 					displayOptions: { show: { operation: ['sendMessage', 'editMessage'] } },
 				},
 				{
+					displayName: 'Random ID',
+					name: 'randomId',
+					type: 'string',
+					default: '',
+					description:
+						'VK random_id. Messages with the same random_id are deduplicated by VK. Leave empty for a random value.',
+					displayOptions: { show: { operation: ['sendMessage'] } },
+				},
+				{
 					displayName: 'Inline Keyboard',
 					name: 'keyboard',
 					type: 'json',
@@ -160,7 +169,11 @@ class VkMessenger {
 				method = 'messages.send';
 				params.peer_id = peerId;
 				params.message = this.getNodeParameter('message', i, '');
-				params.random_id = Math.floor(Math.random() * 2147483647);
+				const randomIdRaw = Number(this.getNodeParameter('randomId', i, ''));
+				params.random_id =
+					Number.isFinite(randomIdRaw) && randomIdRaw !== 0
+						? randomIdRaw
+						: Math.floor(Math.random() * 2147483647);
 				const keyboard = this.getNodeParameter('keyboard', i, {});
 				if (keyboard && Object.keys(keyboard).length > 0) {
 					params.keyboard = JSON.stringify(keyboard);

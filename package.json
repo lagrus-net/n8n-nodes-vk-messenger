@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-vk-messenger",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "VK Messenger node for n8n: send and edit messages with inline keyboards, delete messages and answer callback events",
   "keywords": [
     "n8n-community-node-package",
